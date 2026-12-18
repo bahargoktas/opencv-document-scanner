@@ -1,0 +1,6 @@
+numpy>=1.26
+opencv-python-headless>=4.8
+scikit-image>=0.22
+pandas>=2.1
+matplotlib>=3.8
+pytest>=8.0
