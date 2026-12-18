@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m pytest -q
+      - name: Benchmark smoke test
+        run: python -m docscan benchmark --n 20 --sweep-n 2 --out /tmp/docscan-smoke
+      - name: Validate generated metrics
+        run: python -c 'import json; d=json.load(open("/tmp/docscan-smoke/metrics.json")); assert d["methods"]["ensemble"]["success_rate"] >= 0.6'
+      - name: Scan demo
+        run: python -m docscan demo --out /tmp/docscan-demo
